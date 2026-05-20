@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <template id="books_list_template" name="Danh Sách Sách">
+        <t t-call="website.layout">
+            <div class="container mt-4">
+                <h2 class="mb-4 text-center text-primary">DANH SÁCH SÁCH SẴN CÓ</h2>
+                <div class="row">
+                    <t t-foreach="books" t-as="book">
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-success" t-field="book.name"/>
+                                    <p class="card-text"><strong>Tác giả:</strong> <span t-field="book.author"/></p>
+                                    <p class="card-text text-muted" t-field="book.description" t-options="{'widget': 'text'}"/>
+                                    <a t-attf-href="/library/book/#{book.id}" class="btn btn-primary btn-sm">Xem chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="book_detail_template" name="Chi Tiết Sách">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <div class="card shadow p-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h2 class="text-primary" t-field="book.name"/>
+                            <hr/>
+                            <p><strong>Tác giả:</strong> <span t-field="book.author"/></p>
+                            <p><strong>Mã ISBN:</strong> <span t-field="book.isbn"/></p>
+                            <p><strong>Số lượng còn lại:</strong> <span class="badge badge-info" t-field="book.quantity"/></p>
+                            <p><strong>Mô tả:</strong></p>
+                            <div class="border p-3 bg-light" t-field="book.description"/>
+                            <div class="mt-4">
+                                <a t-attf-href="/library/borrow/#{book.id}" class="btn btn-success btn-lg">Đăng ký mượn cuốn sách này</a>
+                                <a href="/library/books" class="btn btn-secondary btn-lg ml-2">Quay lại</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="borrow_form_template" name="Form Đăng Ký Mượn">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card shadow p-4">
+                            <h3 class="text-center text-success mb-4">ĐĂNG KÝ MƯỢN SÁCH</h3>
+                            <h5 class="text-center text-muted">Sách: <span t-field="book.name"/></h5>
+                            
+                            <t t-if="errors">
+                                <div class="alert alert-danger">
+                                    <ul>
+                                        <t t-foreach="errors" t-as="error">
+                                            <li><t t-esc="error"/></li>
+                                        </t>
+                                    </ul>
+                                </div>
+                            </t>
+
+                            <form action="/library/borrow/submit" method="post" class="mt-4">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="book_id" t-att-value="book.id"/>
+
+                                <div class="form-group mb-3">
+                                    <label for="name"><strong>Họ và tên của bạn <span class="text-danger">*</span>:</strong></label>
+                                    <input type="text" name="name" id="name" class="form-group form-control" t-att-value="values.get('name', '')"/>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label for="email"><strong>Địa chỉ Email <span class="text-danger">*</span>:</strong></label>
+                                    <input type="text" name="email" id="email" class="form-group form-control" t-att-value="values.get('email', '')"/>
+                                </div>
+                                <div class="form-group mb-4">
+                                    <label for="phone"><strong>Số điện thoại:</strong></label>
+                                    <input type="text" name="phone" id="phone" class="form-group form-control" t-att-value="values.get('phone', '')"/>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-block">Gửi yêu cầu mượn</button>
+                                    <a t-attf-href="/library/book/#{book.id}" class="btn btn-secondary btn-block mt-2">Hủy bỏ</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="thank_you_template" name="Cảm Ơn">
+        <t t-call="website.layout">
+            <div class="container mt-5 text-center">
+                <div class="alert alert-success p-5 shadow">
+                    <h1 class="display-4 text-success">🎉 Đăng ký thành công!</h1>
+                    <p class="lead mt-3">Cảm ơn bạn đã đăng ký mượn sách tại thư viện của chúng tôi.</p>
+                    <p>Mã số phiếu mượn của bạn là: <strong><t t-esc="request_id"/></strong></p>
+                    <hr class="my-4"/>
+                    <p class="text-muted">Bộ phận thủ thư sẽ duyệt phiếu và liên hệ với bạn trong thời gian sớm nhất.</p>
+                    <a href="/library/books" class="btn btn-primary btn-lg mt-3">Quay lại trang chủ sách</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
